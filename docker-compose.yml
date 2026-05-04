@@ -1,0 +1,25 @@
+# Postgres 16 + OMOP CDM v5.4 schema, ready to load Synthea exports.
+# Bring up with:  docker compose up -d
+# Then run:       python -m glasshouse_clinical.seed
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: glasshouse-clinical-pg
+    environment:
+      POSTGRES_USER: omop
+      POSTGRES_PASSWORD: omop_dev_only
+      POSTGRES_DB: omop_cdm
+    ports:
+      - "5432:5432"
+    volumes:
+      - omop_data:/var/lib/postgresql/data
+      # Bootstrap CDM v5.4 schema on first run.
+      # We mount initdb script in seed step rather than here to keep first-run fast.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U omop -d omop_cdm"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  omop_data:
